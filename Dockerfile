@@ -1,4 +1,4 @@
-FROM alpine:edge
+FROM alpine:3.25
 
 # dnsmasq          - DNS/DHCP server
 # ca-certificates  - trust store
@@ -6,8 +6,12 @@ FROM alpine:edge
 # tini             - proper PID 1 / signal handling & zombie reaping
 # bash             - entrypoint.sh uses bash features
 RUN set -eu; \
-    apk update; \
-    apk upgrade; \
+    # No `apk update`: --no-cache fetches a fresh index on every apk call.
+    # Keep `apk upgrade`: the alpine:3.x tag is rebuilt only occasionally, and
+    # `apk add` does not upgrade packages already in the base image (e.g.
+    # libssl3, zlib, busybox), so without it security fixes released since
+    # the tag was built never reach the image.
+    apk upgrade --no-cache; \
     apk add --no-cache \
         dnsmasq \
         ca-certificates \
